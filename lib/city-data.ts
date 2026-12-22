@@ -1490,17 +1490,22 @@ export const CITY_SLUGS = Object.keys(CITY_DATA) as (keyof typeof CITY_DATA)[];
 // Formula: (medianHomePrice * 0.75 * 0.065 / 12) / 0.28 * 12
 // = 75% loan (25% down) at 6.5% rate, front-end DTI 28%
 // Note: uses city property tax rate for the PITI housing payment estimate.
-export function calcRequiredIncome(city: CityData): number {
-  const loanAmount = city.medianHomePrice * 0.75;
-  const monthlyRate = 0.065 / 12;
+export function calcRequiredIncome(
+  city: CityData,
+  annualRate = 7.15,
+  downPaymentPct = 0.2
+): number {
+  const loanAmount = city.medianHomePrice * (1 - downPaymentPct);
+  const monthlyRate = annualRate / 100 / 12;
   const months = 360;
   const monthlyPI =
     loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, months)) /
     (Math.pow(1 + monthlyRate, months) - 1);
   const monthlyTax = (city.medianHomePrice * city.propertyTaxRate) / 12;
   const monthlyInsurance = (city.medianHomePrice * 0.005) / 12;
-  const totalMonthlyHousing = monthlyPI + monthlyTax + monthlyInsurance;
-  // Reverse the 28% front-end DTI: monthly = income/12 * 0.28
+  const pmi =
+    downPaymentPct < 0.2 ? (loanAmount * 0.005) / 12 : 0;
+  const totalMonthlyHousing = monthlyPI + monthlyTax + monthlyInsurance + pmi;
   const requiredMonthly = totalMonthlyHousing / 0.28;
   return Math.round(requiredMonthly * 12);
 }

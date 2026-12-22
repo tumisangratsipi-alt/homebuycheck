@@ -14,7 +14,8 @@ const CONTENT_UPDATED = new Date(
 );
 
 
-const INCOME_TIERS = [50000, 60000, 75000, 80000, 100000, 120000, 150000, 200000, 250000, 300000];
+const INCOME_TIERS = [50000, 60000, 75000, 80000, 90000, 100000, 120000, 150000, 200000, 250000, 300000];
+const PRICE_TIERS = [200000, 250000, 300000, 500000, 700000, 1200000];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const incomePages: MetadataRoute.Sitemap = INCOME_TIERS.map((income) => ({
@@ -26,6 +27,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const cityPages: MetadataRoute.Sitemap = CITY_SLUGS.map((slug) => ({
     url: `https://homebuycheck.com/city/${slug}`,
+    lastModified: CONTENT_UPDATED,
+    changeFrequency: "yearly" as const,
+    priority: 0.8,
+  }));
+
+  const pricePages: MetadataRoute.Sitemap = PRICE_TIERS.map((price) => ({
+    url: `https://homebuycheck.com/price/${price}`,
     lastModified: CONTENT_UPDATED,
     changeFrequency: "yearly" as const,
     priority: 0.8,
@@ -45,6 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     ...incomePages,
+    ...pricePages,
     ...cityPages,
   ];
 }

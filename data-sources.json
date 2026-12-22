@@ -50,6 +50,50 @@
         "note": "As of 2026-09-08, the generic data-freshness-check.yml job Slack-alerts monthly once next_check_due passes; it does not verify Tax Foundation's real data itself. This table is still a literal duplicate of city-data.ts's per-state rates - worth de-duplicating into one shared source in a future pass so there's only one place to keep current, not two."
       },
       "next_check_due": "2026-10-08"
+    },
+    {
+      "id": "city-zori-rent",
+      "file": "lib/rent-data.ts",
+      "fields": ["CITY_MONTHLY_RENT"],
+      "description": "City-level typical asking rent used for rent-versus-buy snapshots on city pages.",
+      "real_source": {
+        "name": "Zillow Observed Rent Index (ZORI), city level, all homes plus multifamily, smoothed, November 2026",
+        "url": "https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv",
+        "real_cadence": "monthly"
+      },
+      "last_verified": {
+        "date": "2026-12-22",
+        "commit": "pending",
+        "method": "manual download of the public Zillow city ZORI CSV on 22 Dec 2026; latest column 2026-11-30; matched on city name and state code, with New York City mapped from New York, NY, St. Louis from Saint Louis, MO, and St. Petersburg from Saint Petersburg, FL"
+      },
+      "automated_check": {
+        "exists": false,
+        "status": "missing",
+        "note": "No automated ZORI fetch. Re-download the city CSV when the monthly file updates."
+      },
+      "next_check_due": "2027-01-22"
+    },
+    {
+      "id": "reference-mortgage-rate",
+      "file": "lib/site-constants.ts",
+      "fields": ["REFERENCE_RATE", "REFERENCE_RATE_DATE"],
+      "description": "Stated 30-year fixed rate used on salary, price, and city page snapshots.",
+      "real_source": {
+        "name": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed, 7.15% on December 17, 2026",
+        "url": "https://www.freddiemac.com/pmms",
+        "real_cadence": "weekly"
+      },
+      "last_verified": {
+        "date": "2026-12-22",
+        "commit": "pending",
+        "method": "manual check of the Freddie Mac PMMS release dated December 17, 2026"
+      },
+      "automated_check": {
+        "exists": false,
+        "status": "missing",
+        "note": "The interactive calculator still tries to load a live rate from calcmoney.io. Static page snapshots use the dated PMMS figure."
+      },
+      "next_check_due": "2026-12-24"
     }
   ]
 }

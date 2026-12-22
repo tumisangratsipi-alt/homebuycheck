@@ -25,7 +25,8 @@ The 28/36 rule is the standard used by most conventional mortgage lenders. The c
 
 ## Page types
 - City pages: https://homebuycheck.com/city/{slug} (181 metros; example /city/houston)
-- Income pages: https://homebuycheck.com/salary/{income} (10 incomes from $50,000 to $300,000; example /salary/100000). These assume no other debts, a 30 year mortgage and the Texas average property tax rate
+- Income pages: https://homebuycheck.com/salary/{income} (11 incomes from $50,000 to $300,000, including /salary/90000; example /salary/100000). These assume no other debts, a 30 year mortgage, the Texas average property tax rate, and the Freddie Mac 7.15% rate dated December 17, 2026
+- Price pages: https://homebuycheck.com/price/{amount} for /price/200000, /price/250000, /price/300000, /price/500000, /price/700000 and /price/1200000. The 200000 and 250000 pages answer mortgage-income queries. The others answer home-price queries
 - Methodology: https://homebuycheck.com/methodology
 
 ## Not supported
