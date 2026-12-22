@@ -18,14 +18,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Home Affordability Calculator: How Much House Can You Afford?",
+  title: "How Much House Can I Afford? 2026 Home Buyer Calculator",
   description:
-    "Find out how much home you can afford based on your income, debts, and down payment. All 50 states. Free calculator, no sign-up.",
+    "Calculate your maximum home price, monthly PITI payment, and 28/36 DTI ratio by salary or city. Free 2026 mortgage affordability check.",
   metadataBase: new URL("https://homebuycheck.com"),
   openGraph: {
-    title: "Home Affordability Calculator",
+    title: "How Much House Can I Afford? 2026 Home Buyer Calculator",
     description:
-      "Find out how much home you can afford based on your income, debts, and down payment. All 50 states.",
+      "Calculate your maximum home price, monthly PITI payment, and 28/36 DTI ratio by salary or city. Free 2026 mortgage affordability check.",
     url: "https://homebuycheck.com",
     siteName: "homebuycheck.com",
     type: "website",
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Home Affordability Calculator",
-    description: "How much house can you afford? Enter your income and debts to find out.",
+    title: "How Much House Can I Afford? 2026 Home Buyer Calculator",
+    description: "Calculate your maximum home price, monthly PITI payment, and 28/36 DTI ratio by salary or city. Free 2026 mortgage affordability check.",
     images: ["/og.png"],
   },
   alternates: {

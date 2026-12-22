@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   calculateAffordability,
   formatCurrency,
@@ -12,6 +13,11 @@ import { resolveHomeBuyRoute, URLS, type HomeBuyRouteResult } from "@/lib/routin
 import { logTelemetry } from "@/actions/logTelemetry";
 import { captureEmail } from "@/actions/captureEmail";
 import { TermTooltip } from "@/app/TermTooltip";
+import {
+  CALCMONEY_HOME_AFFORDABILITY,
+  CALCMONEY_RENT_VS_BUY,
+  NETPAYTOOL_URL,
+} from "@/lib/site-constants";
 
 const STATE_CODES = Object.keys(STATE_NAMES).sort((a, b) =>
   STATE_NAMES[a].localeCompare(STATE_NAMES[b])
@@ -25,8 +31,6 @@ function DTIBar({ result }: { result: AffordabilityResult }) {
       : 0),
     100 - housingPct
   );
-  const remaining = Math.max(0, 100 - housingPct - otherDebtPct);
-
   return (
     <div className="mt-4">
       <div className="flex justify-between mb-2">
@@ -133,7 +137,13 @@ function AffordabilityBadge({ rating }: { rating: AffordabilityResult["affordabi
   );
 }
 
-function ResultCard({ result }: { result: AffordabilityResult }) {
+function ResultCard({
+  result,
+  showRentVsBuy,
+}: {
+  result: AffordabilityResult;
+  showRentVsBuy?: boolean;
+}) {
   const hasPMI = result.monthlyPMI > 0;
 
   return (
@@ -192,6 +202,18 @@ function ResultCard({ result }: { result: AffordabilityResult }) {
             {formatCurrency(result.monthlyPayment)}/mo
           </span>
         </div>
+        <p className="text-xs pt-2" style={{ color: "var(--text-muted)" }}>
+          Check your after-tax take-home pay first at{" "}
+          <a
+            href={NETPAYTOOL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "var(--amber-500)", textDecoration: "none" }}
+          >
+            netpaytool.com
+          </a>
+          . Lenders test the payment against gross income, but the cash left after tax is what you actually pay.
+        </p>
       </div>
 
       {/* DTI bar */}
@@ -200,26 +222,30 @@ function ResultCard({ result }: { result: AffordabilityResult }) {
       {/* CTA */}
       <div className="mt-6 space-y-3">
         <a
-          href="https://calcmoney.io/calculators/mortgage"
+          href={CALCMONEY_HOME_AFFORDABILITY}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-orbital block w-full text-center py-3"
           style={{ textDecoration: "none" }}
         >
-          Total interest on your {formatCurrency(result.loanAmount)} loan over 30 years at CalcMoney &rarr;
+          Open the CalcMoney home affordability calculator and lender prep sheet
         </a>
-
-        <div className="pt-3 border-t" style={{ borderColor: "var(--border-subtle, rgba(255,255,255,0.06))" }}>
-          <p className="text-xs font-bold mb-2" style={{ color: "var(--text-muted)" }}>Related tools</p>
-          <div className="flex flex-col gap-2">
-            <a href="https://salaryfact.com" target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: "var(--color-accent)", textDecoration: "none" }}>
-              SalaryFact: what salary do you need for this mortgage in your city? &rarr;
-            </a>
-            <a href="https://networthrank.com" target="_blank" rel="noopener noreferrer" className="text-sm" style={{ color: "var(--color-accent)", textDecoration: "none" }}>
-              NetWorthRank: does buying this home improve your wealth percentile? &rarr;
-            </a>
-          </div>
-        </div>
+        {showRentVsBuy && (
+          <a
+            href={CALCMONEY_RENT_VS_BUY}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full text-center py-3 rounded-lg font-bold text-sm"
+            style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid var(--border-default)",
+              color: "var(--text-primary)",
+              textDecoration: "none",
+            }}
+          >
+            Compare renting and buying on CalcMoney
+          </a>
+        )}
       </div>
 
       {hasPMI && (
@@ -270,7 +296,7 @@ function HomeWarrantyCTA() {
       }}
     >
       <p className="text-xs font-bold mb-1" style={{ color: "#38BDF8" }}>
-        Protect what you're buying
+        Protect what you are buying
       </p>
       <p className="text-sm mb-3 leading-relaxed" style={{ color: "var(--text-muted)" }}>
         Choice Home Warranty covers AC, heating, water heater, and major appliances when they break down, separate from homeowners insurance.
@@ -296,11 +322,18 @@ const TIME_HORIZON_OPTIONS = [
   { label: "10+ yrs", value: 11 },
 ] as const;
 
-export default function Calculator({ defaultIncome }: { defaultIncome?: number }) {
+export default function Calculator({
+  defaultIncome,
+  showRentVsBuy = false,
+}: {
+  defaultIncome?: number;
+  showRentVsBuy?: boolean;
+}) {
+  const pathname = usePathname() || "/";
   const [income, setIncome] = useState(defaultIncome ? String(defaultIncome) : "");
   const [debts, setDebts] = useState("");
   const [downPayment, setDownPayment] = useState("");
-  const [rate, setRate] = useState("7.0");
+  const [rate, setRate] = useState("7.15");
   const [rateSource, setRateSource] = useState<"live" | "default">("default");
   const [term, setTerm] = useState<15 | 30>(30);
 
@@ -470,7 +503,7 @@ export default function Calculator({ defaultIncome }: { defaultIncome?: number }
             <input
               type="number"
               inputMode="decimal"
-              placeholder="7.0"
+              placeholder="7.15"
               min="0.1"
               max="25"
               step="0.1"
@@ -572,10 +605,10 @@ export default function Calculator({ defaultIncome }: { defaultIncome?: number }
       </div>
 
       <div id="result">
-        {result && <ResultCard result={result} />}
+        {result && <ResultCard result={result} showRentVsBuy={showRentVsBuy} />}
         {route && <AffiliateCTA route={route} />}
         {result && <HomeWarrantyCTA />}
-        {result && <EmailCapture />}
+        {result && <EmailCapture pagePath={pathname} />}
       </div>
     </div>
   );
@@ -583,7 +616,7 @@ export default function Calculator({ defaultIncome }: { defaultIncome?: number }
 
 /* ─── Email Capture ─────────────────────────────────────────── */
 
-function EmailCapture() {
+function EmailCapture({ pagePath }: { pagePath: string }) {
   const [email, setEmail]   = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errMsg, setErrMsg] = useState("");
@@ -591,7 +624,11 @@ function EmailCapture() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("loading");
-    const res = await captureEmail(email);
+    const res = await captureEmail({
+      email,
+      site: "homebuycheck",
+      pagePath,
+    });
     if (res.ok) {
       setStatus("done");
     } else {
@@ -603,16 +640,16 @@ function EmailCapture() {
   if (status === "done") {
     return (
       <div className="mt-6 rounded-xl px-5 py-4 text-center" style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-accent-dark)" }}>
-        <p className="text-sm font-semibold" style={{ color: "var(--color-accent)" }}>You&rsquo;re on the list.</p>
-        <p className="text-xs mt-1" style={{ color: "var(--color-ink-muted)" }}>We&rsquo;ll send rate alerts and home-buying insights. Unsubscribe any time.</p>
+        <p className="text-sm font-semibold" style={{ color: "var(--color-accent)" }}>Checklist request received.</p>
+        <p className="text-xs mt-1" style={{ color: "var(--color-ink-muted)" }}>If email delivery is turned on, the lender-prep checklist will go to that address.</p>
       </div>
     );
   }
 
   return (
     <div className="mt-6 rounded-xl px-5 py-5" style={{ background: "var(--color-paper-2)", border: "1px solid var(--color-border)" }}>
-      <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Get rate alerts + home-buying tips</p>
-      <p className="text-xs mb-4" style={{ color: "var(--color-ink-muted)" }}>We track mortgage rate moves and send a quick note when it matters for your number.</p>
+      <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Email me the lender-prep checklist</p>
+      <p className="text-xs mb-4" style={{ color: "var(--color-ink-muted)" }}>A free list of the documents lenders usually ask for after you know your price and payment.</p>
       <form onSubmit={handleSubmit} className="flex gap-2">
         <input
           type="email"
@@ -629,7 +666,7 @@ function EmailCapture() {
           className="rounded-lg px-4 py-2 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
           style={{ background: "var(--color-accent)", color: "#000" }}
         >
-          {status === "loading" ? "..." : "Notify me"}
+          {status === "loading" ? "Sending" : "Send checklist"}
         </button>
       </form>
       {status === "error" && <p className="text-xs mt-2" style={{ color: "var(--color-hud-negative)" }}>{errMsg}</p>}
